@@ -2,6 +2,12 @@
 
 **零依赖、单文件的轻量自托管监控与状态页。**
 
+[![GitHub stars](https://img.shields.io/github/stars/jiangguangxiong/outpost?style=flat-square)](https://github.com/jiangguangxiong/outpost/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/jiangguangxiong/outpost?style=flat-square)](https://github.com/jiangguangxiong/outpost/network/members)
+[![License](https://img.shields.io/github/license/jiangguangxiong/outpost?style=flat-square)](./LICENSE)
+[![Node](https://img.shields.io/badge/node-%3E%3D18-brightgreen?style=flat-square)](https://nodejs.org)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square)](https://github.com/jiangguangxiong/outpost/pulls)
+
 用一个命令就能跑起来，不需要 `npm install`，不需要数据库，一个 JSON 文件存所有数据。适合放在树莓派、NAS、低配 VPS 上，帮你盯着网站 / 接口 / 端口是不是还活着，并提供一个公开的漂亮状态页。
 
 ## ✨ 特性
