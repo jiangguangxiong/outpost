@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Outpost · 状态页</title>
+<style>
+  :root { --bg:#0f1115; --card:#171a21; --line:#23272f; --text:#e6e8eb; --muted:#8a919c; --up:#2fbf71; --down:#e5484d; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif; }
+  .wrap { max-width:860px; margin:0 auto; padding:32px 16px 64px; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px; }
+  h1 { font-size:22px; margin:0; font-weight:650; }
+  .dot { width:9px; height:9px; border-radius:50%; display:inline-block; }
+  .badge { display:inline-flex; align-items:center; gap:8px; padding:6px 12px; border-radius:999px; background:var(--card); border:1px solid var(--line); font-size:13px; color:var(--muted); }
+  .sub { color:var(--muted); font-size:13px; margin-bottom:24px; }
+  .grid { display:flex; flex-direction:column; gap:12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .name { font-weight:600; font-size:16px; }
+  .url { color:var(--muted); font-size:12.5px; word-break:break-all; }
+  .state { display:flex; align-items:center; gap:8px; font-size:14px; }
+  .up { color:var(--up); } .down { color:var(--down); } .unknown { color:var(--muted); }
+  .meta { margin-top:10px; display:flex; gap:18px; color:var(--muted); font-size:12.5px; flex-wrap:wrap; }
+  .meta b { color:var(--text); font-weight:600; }
+  .bar { height:6px; border-radius:999px; background:var(--line); overflow:hidden; margin-top:10px; }
+  .bar > i { display:block; height:100%; border-radius:999px; background:var(--up); }
+  .empty { color:var(--muted); text-align:center; padding:48px 0; }
+  footer { margin-top:28px; color:var(--muted); font-size:12px; text-align:center; }
+  a { color:#5ea1ff; text-decoration:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Outpost <span style="color:var(--muted);font-weight:400">状态页</span></h1>
+    <span class="badge" id="summary"><span class="dot" style="background:var(--muted)"></span>加载中…</span>
+  </header>
+  <div class="sub">数据每 15 秒自动刷新</div>
+  <div class="grid" id="grid"><div class="empty">加载中…</div></div>
+  <footer>Powered by <a href="https://github.com/outpost" target="_blank">Outpost</a> · 自托管监控</footer>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+function fmtMs(ms) { return ms == null ? '—' : ms + ' ms'; }
+function fmtTime(ts) { if (!ts) return '—'; const d = new Date(ts); return d.toLocaleString('zh-CN', { hour12: false }); }
+async function refresh() {
+  try {
+    const r = await fetch('/api/status');
+    const data = await r.json();
+    const { total, up, down, monitors } = data;
+    const sum = $('#summary');
+    const ok = down === 0 && total > 0;
+    sum.innerHTML = `<span class="dot" style="background:${down ? 'var(--down)' : total ? 'var(--up)' : 'var(--muted)'}"></span>${up} 正常 / ${down} 异常`;
+    if (!monitors.length) {
+      $('#grid').innerHTML = '<div class="empty">还没有监控目标。用 POST /api/monitors 添加。</div>';
+      return;
+    }
+    $('#grid').innerHTML = monitors.map((m) => {
+      const s = m.status === 'up' ? 'up' : m.status === 'down' ? 'down' : 'unknown';
+      const label = s === 'up' ? '正常' : s === 'down' ? '异常' : '未知';
+      const pct = m.uptime ?? 100;
+      return `<div class="card">
+        <div class="row">
+          <div>
+            <div class="name">${escapeHtml(m.name)} <span class="${s}">●</span></div>
+            <div class="url">${escapeHtml(m.url || '')}</div>
+          </div>
+          <div class="state ${s}">${label}</div>
+        </div>
+        <div class="meta">
+          <span>可用率 <b>${pct}%</b></span>
+          <span>响应 <b>${fmtMs(m.lastResult?.ms)}</b></span>
+          <span>状态码 <b>${m.lastResult?.code ?? '—'}</b></span>
+          <span>最近检测 <b>${fmtTime(m.lastCheck)}</b></span>
+        </div>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+      </div>`;
+    }).join('');
+  } catch (e) {
+    $('#summary').innerHTML = '连接失败';
+    $('#grid').innerHTML = `<div class="empty">无法连接服务：${escapeHtml(String(e))}</div>`;
+  }
+}
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+refresh();
+setInterval(refresh, 15000);
+</script>
+</body>
+</html>

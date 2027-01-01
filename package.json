@@ -1,0 +1,25 @@
+{
+  "name": "outpost",
+  "version": "0.1.0",
+  "description": "零依赖、单文件的轻量自托管监控与状态页（uptime monitor + status page）",
+  "type": "module",
+  "main": "server.js",
+  "bin": {
+    "outpost": "server.js"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "uptime",
+    "monitoring",
+    "status-page",
+    "self-hosted",
+    "zero-dependency"
+  ],
+  "license": "MIT"
+}
